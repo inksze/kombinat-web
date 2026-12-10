@@ -34,6 +34,22 @@ The form can be guarded by Google reCAPTCHA v3 (no puzzle; a score in the backgr
 Until both keys are set the form works as before, unguarded. With the secret set, a
 sign-up without a valid token is dropped silently.
 
+## Sending the invitation mail
+
+`apps-script/Mailer.gs` holds the mail (HTML and plain text) and a small sender.
+
+1. In the same Apps Script project add a second script file, `Mailer`, and paste
+   `apps-script/Mailer.gs` into it. Save, then reload the spreadsheet.
+2. The spreadsheet gets a menu **Kombinat**. "Wyślij próbny mail do mnie" sends one mail to
+   your own address and touches nothing (the first run asks for permission to send mail).
+3. "Wyślij demo do nowych" asks, then mails every row whose "Demo wysłane" is "nie",
+   switches it to "tak" and writes the date into "Data wysyłki". Rows are marked one by
+   one, so nobody is mailed twice. At most 80 a run (Gmail allows about 100 a day).
+
+The links and the subject are constants at the top of `Mailer.gs`. The mail goes out from
+the Google account that runs the script, with replies directed to `MAIL_REPLY_TO`. Its
+header picture is `email-header.png`, served by this site.
+
 ## Publishing
 
 Any static host works (GitHub Pages, Netlify, Cloudflare Pages): upload this folder
