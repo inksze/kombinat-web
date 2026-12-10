@@ -14,6 +14,11 @@ function doPost(e) {
   if (p.website) {
     return reply('ok');
   }
+  if (p.probe) {
+    // For finding out why sign-ups are refused: says what Google answered about the token
+    // (no secrets in it) and writes nothing.
+    return reply(JSON.stringify(verdict(p.token)));
+  }
   const email = String(p.email || '').trim().slice(0, 200);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return reply('bad email');
@@ -50,25 +55,34 @@ function doPost(e) {
  * (RECAPTCHA_SECRET) the check is off and everything passes.
  */
 function human(token) {
+  return verdict(token).pass;
+}
+
+/** The check's outcome with Google's own words about the token, for the probe. */
+function verdict(token) {
   const secret = PropertiesService.getScriptProperties().getProperty('RECAPTCHA_SECRET');
   if (!secret) {
-    return true;
+    return { pass: true, check: 'off' };
   }
   if (!token) {
-    return false;
+    return { pass: false, check: 'no token' };
   }
-  const answer = UrlFetchApp.fetch('https://www.google.com/recaptcha/api/siteverify', {
-    method: 'post',
-    payload: { secret: secret, response: String(token) },
-    muteHttpExceptions: true
-  });
   let result;
   try {
+    const answer = UrlFetchApp.fetch('https://www.google.com/recaptcha/api/siteverify', {
+      method: 'post',
+      payload: { secret: secret.trim(), response: String(token) },
+      muteHttpExceptions: true
+    });
     result = JSON.parse(answer.getContentText());
   } catch (error) {
-    return false;
+    return { pass: false, check: 'request failed: ' + error };
   }
-  return result.success === true && result.action === 'signup' && result.score >= MIN_SCORE;
+  return {
+    pass: result.success === true && result.action === 'signup' && result.score >= MIN_SCORE,
+    success: result.success, score: result.score, action: result.action, hostname: result.hostname,
+    errors: result['error-codes']
+  };
 }
 
 function plain(value) {
