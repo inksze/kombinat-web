@@ -41,8 +41,8 @@ without `apps-script/` and `README.md`.
 
 ## Notes
 
-- The page cannot read the script's answer (another origin, no CORS), so it reports
-  success whenever the request was sent. A sign-up refused by the script (bad address) is
-  not reported to the visitor; the page checks the address before sending.
+- The page reads the script's answer: only "ok" counts as a sign-up. Anything else (the
+  reCAPTCHA check refused it, the script failed, no connection) shows an error with an
+  e-mail address to write to instead.
 - A hidden field catches simple bots. There is no rate limit.
 - The logos are copies of `docs/art/Logo.svg` and `docs/art/StudioLogo.svg`.

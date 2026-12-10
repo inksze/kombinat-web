@@ -92,6 +92,7 @@
   .status { margin: 16px auto 0; font-size: 15px; min-height: 1.6em; }
   .status.ok { color: #9BD48A; }
   .status.bad { color: #FF8F8F; }
+  .status a { color: var(--paper); }
 
   footer { padding: 56px 0 64px; }
   footer img { width: 120px; height: auto; opacity: .92; display: block; margin: 0 auto; }
@@ -198,6 +199,16 @@
     status.className = "status" + (kind ? " " + kind : "");
   }
 
+  /** The sign-up did not get through: say so and give another way in. */
+  function fail() {
+    status.className = "status bad";
+    status.textContent = "Nie udało się zapisać zgłoszenia. Spróbuj ponownie albo napisz na ";
+    const mail = document.createElement("a");
+    mail.href = "mailto:tomasz@inksze.pl?subject=" + encodeURIComponent("Kombinat – playtesty");
+    mail.textContent = "tomasz@inksze.pl";
+    status.append(mail, ".");
+  }
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = form.email.value.trim();
@@ -221,13 +232,17 @@
     say("");
     try {
       const body = new URLSearchParams({ email, website: form.website.value, token: await captchaToken() });
-      // Apps Script answers from another origin without CORS headers: the request goes
-      // through, the answer cannot be read. A network error is the only failure seen here.
-      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
+      // The script answers "ok" only when the row has been written; anything else (the
+      // reCAPTCHA check refused it, the script failed) is not a sign-up.
+      const answer = await fetch(ENDPOINT, { method: "POST", body });
+      const verdict = (await answer.text()).trim();
+      if (!answer.ok || verdict !== "ok") {
+        throw new Error("refused: " + verdict.slice(0, 80));
+      }
       form.reset();
       form.classList.add("sent");
     } catch (error) {
-      say("Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie.", "bad");
+      fail();
     } finally {
       button.disabled = false;
       button.classList.remove("busy");
