@@ -137,6 +137,31 @@
   // See README.md next to this file. Empty: the form reports that it is not connected yet.
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwGGNHUfmOOmInCCWXNpTVo8oqEwI3FkBDe1MnmDKhK6V9bpq7q5d_F3o-6sIZQugGU/exec";
 
+  // Site key of Google reCAPTCHA v3 (public). Empty: the form is sent without a check.
+  // The matching secret lives only in the script's properties, never here.
+  const RECAPTCHA_SITE_KEY = "";
+
+  if (RECAPTCHA_SITE_KEY) {
+    const loader = document.createElement("script");
+    loader.src = "https://www.google.com/recaptcha/api.js?render=" + encodeURIComponent(RECAPTCHA_SITE_KEY);
+    loader.async = true;
+    document.head.appendChild(loader);
+  }
+
+  /** A token that proves to the script the sender is likely a person; empty when the check is off. */
+  function captchaToken() {
+    if (!RECAPTCHA_SITE_KEY) {
+      return Promise.resolve("");
+    }
+    return new Promise((resolve, reject) => {
+      if (!window.grecaptcha) {
+        reject(new Error("reCAPTCHA did not load"));
+        return;
+      }
+      grecaptcha.ready(() => grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "signup" }).then(resolve, reject));
+    });
+  }
+
   const form = document.getElementById("form");
   const status = document.getElementById("status");
   const button = form.querySelector("button");
@@ -163,10 +188,10 @@
       say("Formularz nie jest jeszcze podłączony. Spróbuj ponownie za jakiś czas.", "bad");
       return;
     }
-    const body = new URLSearchParams({ email, website: form.website.value });
     button.disabled = true;
     say("Wysyłam…");
     try {
+      const body = new URLSearchParams({ email, website: form.website.value, token: await captchaToken() });
       // Apps Script answers from another origin without CORS headers: the request goes
       // through, the answer cannot be read. A network error is the only failure seen here.
       await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });

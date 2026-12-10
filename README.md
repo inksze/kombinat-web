@@ -19,6 +19,21 @@ switched to "tak" by hand (a drop-down) once the build has been sent.
 After changing `Code.gs` later, publish a new version of the deployment (Deploy → Manage
 deployments → Edit → New version); the URL stays the same.
 
+## reCAPTCHA
+
+The form can be guarded by Google reCAPTCHA v3 (no puzzle; a score in the background).
+
+1. At <https://www.google.com/recaptcha/admin/create> register a site: type **Score based
+   (v3)**, domain `inksze.github.io`. You get a site key and a secret key.
+2. Site key (public) → `RECAPTCHA_SITE_KEY` in `index.html`.
+3. Secret key → in Apps Script: Project Settings → Script properties → add
+   `RECAPTCHA_SECRET`. It must never be put in this repository.
+4. Paste the current `apps-script/Code.gs`, then Deploy → Manage deployments → Edit → New
+   version, and allow the new permission (the script now calls Google to verify tokens).
+
+Until both keys are set the form works as before, unguarded. With the secret set, a
+sign-up without a valid token is dropped silently.
+
 ## Publishing
 
 Any static host works (GitHub Pages, Netlify, Cloudflare Pages): upload this folder
