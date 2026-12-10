@@ -93,3 +93,17 @@ function plain(value) {
 function reply(text) {
   return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.TEXT);
 }
+
+/**
+ * Run this once by hand in the editor (pick "authorize", press Run). It really calls out,
+ * which makes Apps Script ask for the permission to connect to an external service; the
+ * check of reCAPTCHA tokens cannot work without it. It writes nothing.
+ */
+function authorize() {
+  const answer = UrlFetchApp.fetch('https://www.google.com/recaptcha/api/siteverify', {
+    method: 'post',
+    payload: { secret: 'x', response: 'x' },
+    muteHttpExceptions: true
+  });
+  Logger.log('Permission granted. Google answered: ' + answer.getContentText());
+}
