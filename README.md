@@ -48,7 +48,10 @@ sign-up without a valid token is dropped silently.
    switches it to "tak" and writes the date into "Data wysyłki". Rows are marked one by
    one, so nobody is mailed twice. At most 80 a run (Gmail allows about 100 a day).
 
-The links and the subject are constants at the top of `Mailer.gs`. The mail goes out from
+The links and the subject are constants at the top of `Mailer.gs`. The build links point
+at the files of one fixed release in `inksze/kombinat-playtest` (public). To send a newer
+build: make a new release there (`gh release create v<version> ... <the zips>`) and change
+`BUILD` and the two file names. The mail goes out from
 the Google account that runs the script, with replies directed to `MAIL_REPLY_TO`. Its
 header picture is `email-header.png`, served by this site.
 

@@ -8,9 +8,12 @@
  * "Wyślij demo do nowych".
  */
 
-// What the mail links to. Change these here, nowhere else.
-const WINDOWS_URL = 'https://github.com/inksze/kombinat-playtest/releases/tag/windows-test';
-const MAC_URL = 'https://github.com/inksze/kombinat-playtest/releases/tag/macos-test';
+// What the mail links to. Change these here, nowhere else. The two files belong to a
+// release of one version whose files never change (v0.0.46), not to the rolling test
+// releases: a mail sent today still gives this build after newer ones are made.
+const BUILD = 'https://github.com/inksze/kombinat-playtest/releases/download/v0.0.46/';
+const WINDOWS_URL = BUILD + 'Kombinat-0.0.46-windows.zip';
+const MAC_URL = BUILD + 'Kombinat-0.0.46-macos.zip';
 const SURVEY_URL = 'https://survey.survicate.com/778728a50876dca2/?p=anonymous';
 
 const MAIL_FROM_NAME = 'Tomasz / Inksze';
