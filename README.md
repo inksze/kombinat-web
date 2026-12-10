@@ -32,7 +32,7 @@ The form can be guarded by Google reCAPTCHA v3 (no puzzle; a score in the backgr
    version, and allow the new permission (the script now calls Google to verify tokens).
 
 Until both keys are set the form works as before, unguarded. With the secret set, a
-sign-up without a valid token is dropped silently.
+sign-up without a valid token is saved with a note (see Notes).
 
 ## Sending the invitation mail
 
@@ -70,7 +70,11 @@ is among them, English otherwise). All words are in `WORDS` in `index.html`. Lin
 ## Notes
 
 - The page reads the script's answer: only "ok" counts as a sign-up. Anything else (the
-  reCAPTCHA check refused it, the script failed, no connection) shows an error with an
+  script failed, no connection) shows an error with an
   e-mail address to write to instead.
+- The reCAPTCHA check turns nobody away (blockers and private browsing fail it too): a
+  sign-up with no token or a low score is saved with "do sprawdzenia: <reason>" in the
+  `Uwagi` column. The mailer skips such rows; clear the note to let the address through,
+  or delete the row if it is spam.
 - A hidden field catches simple bots. There is no rate limit.
 - The logos are copies of `docs/art/Logo.svg` and `docs/art/StudioLogo.svg`.

@@ -103,12 +103,15 @@ function sendDemoToNew() {
   const sentAt = column(sheet, COL_SENT);
   const langAt = column(sheet, COL_LANG);
   const mailedAt = column(sheet, COL_MAILED);
+  const noteAt = column(sheet, COL_NOTE);
   sheet.getRange(2, mailedAt, sheet.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd hh:mm');
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
   const waiting = [];
   rows.forEach(function (row, index) {
     const email = String(row[emailAt - 1]).trim();
-    if (email && String(row[sentAt - 1]).trim().toLowerCase() !== SENT_YES) {
+    // A row still marked as doubtful waits until its note is cleared by hand.
+    const doubtful = String(row[noteAt - 1] || '').trim().toLowerCase().indexOf(NOTE_DOUBT) === 0;
+    if (email && !doubtful && String(row[sentAt - 1]).trim().toLowerCase() !== SENT_YES) {
       const lang = String(row[langAt - 1]).trim().toLowerCase() === 'en' ? 'en' : 'pl';
       waiting.push({ line: index + 2, email: email, lang: lang });
     }

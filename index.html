@@ -191,12 +191,20 @@
     if (!RECAPTCHA_SITE_KEY) {
       return Promise.resolve("");
     }
-    return new Promise((resolve, reject) => {
-      if (!window.grecaptcha) {
-        reject(new Error("reCAPTCHA did not load"));
+    // A blocker may keep reCAPTCHA from loading or answering: the sign-up goes without a
+    // token then, and the script keeps it marked for a look.
+    return new Promise((resolve) => {
+      if (!window.grecaptcha || !grecaptcha.ready) {
+        resolve("");
         return;
       }
-      grecaptcha.ready(() => grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "signup" }).then(resolve, reject));
+      const giveUp = setTimeout(() => resolve(""), 6000);
+      const done = (token) => { clearTimeout(giveUp); resolve(token || ""); };
+      try {
+        grecaptcha.ready(() => grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: "signup" }).then(done, () => done("")));
+      } catch (error) {
+        done("");
+      }
     });
   }
 

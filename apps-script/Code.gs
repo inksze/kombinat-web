@@ -11,6 +11,10 @@ const COL_EMAIL = 'E-mail';
 const COL_SENT = 'Demo wysłane';
 const COL_LANG = 'Język';
 const COL_MAILED = 'Data wysyłki';
+const COL_NOTE = 'Uwagi';
+// A sign-up the reCAPTCHA check doubts is kept all the same, with this note and the reason;
+// the mailer leaves such rows alone until the note is cleared by hand.
+const NOTE_DOUBT = 'do sprawdzenia';
 // reCAPTCHA v3 scores a sender from 0 (a bot) to 1 (a person).
 const MIN_SCORE = 0.5;
 
@@ -29,9 +33,8 @@ function doPost(e) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return reply('bad email');
   }
-  if (!human(p.token)) {
-    return reply('refused');
-  }
+  // Nobody is turned away by the check: blockers and private browsing fail it too.
+  const doubt = doubtOf(verdict(p.token));
   const sheet = signups();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -42,6 +45,9 @@ function doPost(e) {
     row[column(sheet, COL_EMAIL) - 1] = plain(email);
     row[column(sheet, COL_SENT) - 1] = SENT_NO;
     row[column(sheet, COL_LANG) - 1] = p.lang === 'en' ? 'en' : 'pl';
+    if (doubt) {
+      row[column(sheet, COL_NOTE) - 1] = NOTE_DOUBT + ': ' + doubt;
+    }
     for (let i = 0; i < row.length; i++) {
       row[i] = row[i] === undefined ? '' : row[i];
     }
@@ -59,6 +65,20 @@ function doPost(e) {
  */
 function human(token) {
   return verdict(token).pass;
+}
+
+/** Why the check doubts a sender, in the sheet's language; empty when it does not. */
+function doubtOf(v) {
+  if (v.pass) {
+    return '';
+  }
+  if (v.check) {
+    return v.check === 'no token' ? 'brak reCAPTCHA (bloker?)' : v.check;
+  }
+  if (v.success !== true) {
+    return 'reCAPTCHA odrzucona' + (v.errors ? ' (' + v.errors.join(', ') + ')' : '');
+  }
+  return 'wynik reCAPTCHA ' + v.score;
 }
 
 /** The check's outcome with Google's own words about the token, for the probe. */
