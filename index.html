@@ -44,6 +44,12 @@
   /* Hero: the title screen's plain red. */
   .hero { position: relative; background: var(--red); padding: 84px 0 76px; }
   .hero .wrap { position: relative; z-index: 1; }
+  .langs { position: absolute; top: 18px; right: 22px; z-index: 2; display: flex; gap: 4px; }
+  .langs button { background: transparent; border: 0; color: var(--paper); opacity: .6; cursor: pointer; padding: 4px 8px;
+    font-family: var(--display); font-size: 19px; letter-spacing: .14em; }
+  .langs button[aria-pressed=true] { opacity: 1; background: var(--ink); transform: skewX(var(--skew)); }
+  .langs button:hover { opacity: 1; }
+  .langs button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
   .title { display: inline-block; width: min(380px, 80%); }
   .logo { display: block; width: 100%; height: auto; }
   .tag { display: table; margin: 12px -18px 0 auto; background: var(--ink); color: var(--paper); font-family: var(--display);
@@ -110,10 +116,14 @@
 <body>
 
 <header class="hero">
+  <nav class="langs" aria-label="Język / Language">
+    <button type="button" data-lang="pl" lang="pl" aria-label="Polski">PL</button>
+    <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+  </nav>
   <div class="wrap">
     <div class="title">
       <img class="logo" src="logo-kombinat.svg" alt="Kombinat" width="1699" height="489">
-      <span class="tag">Zamknięte playtesty</span>
+      <span class="tag" data-t="tag">Zamknięte playtesty</span>
     </div>
   </div>
 </header>
@@ -121,32 +131,32 @@
 <main>
   <section>
     <div class="wrap">
-      <h2><small>Czym jest</small><span>Kombinat</span></h2>
-      <p>Gra akcji z widokiem z góry w duchu klasycznych odsłon GTA. Fikcyjne postkomunistyczne miasto, w którym dawny ustrój oficjalnie się skończył, ale jego echo wciąż słychać na każdej ulicy.</p>
+      <h2><small data-t="whatLabel">Czym jest</small><span>Kombinat</span></h2>
+      <p data-t="about">Gra akcji z widokiem z góry w duchu klasycznych odsłon GTA. Fikcyjne postkomunistyczne miasto, w którym dawny ustrój oficjalnie się skończył, ale jego echo wciąż słychać na każdej ulicy.</p>
     </div>
   </section>
 
   <section class="signup" id="zgloszenie">
     <div class="wrap">
-      <h2><small>Zgłoś się do</small><span>Playtestów</span></h2>
-      <p>Zostaw adres e-mail. Odezwę się, kiedy ruszy kolejna tura.</p>
+      <h2><small data-t="signLabel">Zgłoś się do</small><span data-t="signWord">Playtestów</span></h2>
+      <p data-t="lead">Zostaw adres e-mail. Odezwę się, kiedy ruszy kolejna tura.</p>
 
       <form id="form" novalidate>
         <div class="row">
           <div class="frame">
-            <label class="visually-hidden" for="email">Adres e-mail</label>
+            <label class="visually-hidden" for="email" data-t="email">Adres e-mail</label>
             <input id="email" name="email" type="email" autocomplete="email" required placeholder="Adres e-mail">
           </div>
-          <button class="button" type="submit"><span class="inner"><span class="label">Wsiadam</span><span class="spinner" aria-hidden="true"></span></span></button>
+          <button class="button" type="submit"><span class="inner"><span class="label" data-t="button">Wsiadam</span><span class="spinner" aria-hidden="true"></span></span></button>
         </div>
-        <div class="done" id="done" role="status"><span>Jesteś na liście. Odezwę się, kiedy ruszy kolejna tura.</span></div>
+        <div class="done" id="done" role="status"><span data-t="done">Jesteś na liście. Odezwę się, kiedy ruszy kolejna tura.</span></div>
         <div class="trap" aria-hidden="true">
           <label for="website">Strona</label>
           <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
         <label class="consent">
           <input id="consent" name="consent" type="checkbox" required>
-          <span>Zgadzam się na kontakt w sprawie playtestów gry Kombinat.</span>
+          <span data-t="consent">Zgadzam się na kontakt w sprawie playtestów gry Kombinat.</span>
         </label>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
@@ -190,6 +200,93 @@
     });
   }
 
+  // Every word on the page in both languages. The markup carries the Polish ones, so the
+  // page reads right even before this runs; data-t on an element names its entry here.
+  const WORDS = {
+    pl: {
+      title: "Kombinat – zamknięte playtesty",
+      description: "Gra akcji z widokiem z góry w duchu klasycznych odsłon GTA, osadzona w fikcyjnym postkomunistycznym mieście. Zgłoś się do zamkniętych playtestów.",
+      tag: "Zamknięte playtesty",
+      whatLabel: "Czym jest",
+      about: "Gra akcji z widokiem z góry w duchu klasycznych odsłon GTA. Fikcyjne postkomunistyczne miasto, w którym dawny ustrój oficjalnie się skończył, ale jego echo wciąż słychać na każdej ulicy.",
+      signLabel: "Zgłoś się do",
+      signWord: "Playtestów",
+      lead: "Zostaw adres e-mail. Odezwę się, kiedy ruszy kolejna tura.",
+      email: "Adres e-mail",
+      button: "Wsiadam",
+      done: "Jesteś na liście. Odezwę się, kiedy ruszy kolejna tura.",
+      consent: "Zgadzam się na kontakt w sprawie playtestów gry Kombinat.",
+      sending: "Wysyłam",
+      badEmail: "Podaj poprawny adres e-mail.",
+      noConsent: "Zaznacz zgodę, żebym mógł się z tobą skontaktować.",
+      notConnected: "Formularz nie jest jeszcze podłączony. Spróbuj ponownie za jakiś czas.",
+      failed: "Nie udało się zapisać zgłoszenia. Spróbuj ponownie albo napisz na ",
+      mailSubject: "Kombinat – playtesty"
+    },
+    en: {
+      title: "Kombinat – closed playtests",
+      description: "A top-down action game in the spirit of the classic GTA titles, set in a fictional post-communist city. Sign up for the closed playtests.",
+      tag: "Closed playtests",
+      whatLabel: "What is",
+      about: "A top-down action game in the spirit of the classic GTA titles. A fictional post-communist city where the old regime is officially over, yet its echo still sounds on every street.",
+      signLabel: "Sign up for",
+      signWord: "Playtests",
+      lead: "Leave your e-mail. I will get in touch when the next round starts.",
+      email: "E-mail address",
+      button: "Get in",
+      done: "You are on the list. I will get in touch when the next round starts.",
+      consent: "I agree to be contacted about playtests of Kombinat.",
+      sending: "Sending",
+      badEmail: "Enter a valid e-mail address.",
+      noConsent: "Tick the box so that I may contact you.",
+      notConnected: "The form is not connected yet. Try again in a while.",
+      failed: "The sign-up could not be saved. Try again or write to ",
+      mailSubject: "Kombinat – playtests"
+    }
+  };
+
+  // The language: ?lang= in the address, else what was chosen here before, else the
+  // browser's own list of languages (Polish if it is anywhere in it, English otherwise).
+  function detectLanguage() {
+    const asked = new URLSearchParams(location.search).get("lang");
+    if (WORDS[asked]) {
+      return asked;
+    }
+    try {
+      const saved = localStorage.getItem("kombinat-lang");
+      if (WORDS[saved]) {
+        return saved;
+      }
+    } catch (error) { /* private mode: no memory, detection still works */ }
+    const wanted = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "pl"];
+    return wanted.some((code) => String(code).toLowerCase().startsWith("pl")) ? "pl" : "en";
+  }
+
+  let lang = detectLanguage();
+  let words = WORDS[lang];
+
+  function setLanguage(next, remember) {
+    lang = next;
+    words = WORDS[lang];
+    document.documentElement.lang = lang;
+    document.title = words.title;
+    document.querySelector('meta[name="description"]').content = words.description;
+    document.querySelectorAll("[data-t]").forEach((node) => { node.textContent = words[node.dataset.t]; });
+    document.getElementById("email").placeholder = words.email;
+    document.querySelectorAll(".langs button").forEach((choice) => {
+      choice.setAttribute("aria-pressed", String(choice.dataset.lang === lang));
+    });
+    document.getElementById("status").textContent = "";
+    if (remember) {
+      try { localStorage.setItem("kombinat-lang", lang); } catch (error) { /* see above */ }
+    }
+  }
+
+  document.querySelectorAll(".langs button").forEach((choice) => {
+    choice.addEventListener("click", () => setLanguage(choice.dataset.lang, true));
+  });
+  setLanguage(lang, false);
+
   const form = document.getElementById("form");
   const status = document.getElementById("status");
   const button = form.querySelector("button");
@@ -202,9 +299,9 @@
   /** The sign-up did not get through: say so and give another way in. */
   function fail() {
     status.className = "status bad";
-    status.textContent = "Nie udało się zapisać zgłoszenia. Spróbuj ponownie albo napisz na ";
+    status.textContent = words.failed;
     const mail = document.createElement("a");
-    mail.href = "mailto:tomasz@inksze.pl?subject=" + encodeURIComponent("Kombinat – playtesty");
+    mail.href = "mailto:tomasz@inksze.pl?subject=" + encodeURIComponent(words.mailSubject);
     mail.textContent = "tomasz@inksze.pl";
     status.append(mail, ".");
   }
@@ -213,25 +310,25 @@
     event.preventDefault();
     const email = form.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      say("Podaj poprawny adres e-mail.", "bad");
+      say(words.badEmail, "bad");
       form.email.focus();
       return;
     }
     if (!form.consent.checked) {
-      say("Zaznacz zgodę, żebym mógł się z tobą skontaktować.", "bad");
+      say(words.noConsent, "bad");
       form.consent.focus();
       return;
     }
     if (!ENDPOINT) {
-      say("Formularz nie jest jeszcze podłączony. Spróbuj ponownie za jakiś czas.", "bad");
+      say(words.notConnected, "bad");
       return;
     }
     button.disabled = true;
     button.classList.add("busy");
-    button.setAttribute("aria-label", "Wysyłam");
+    button.setAttribute("aria-label", words.sending);
     say("");
     try {
-      const body = new URLSearchParams({ email, website: form.website.value, token: await captchaToken() });
+      const body = new URLSearchParams({ email, lang, website: form.website.value, token: await captchaToken() });
       // The script answers "ok" only when the row has been written; anything else (the
       // reCAPTCHA check refused it, the script failed) is not a sign-up.
       const answer = await fetch(ENDPOINT, { method: "POST", body });

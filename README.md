@@ -14,8 +14,8 @@ posts to a Google Apps Script web app, which appends a row to a Google Sheet.
 4. Copy the web app URL (it ends with `/exec`) into `ENDPOINT` near the bottom of
    `index.html`.
 
-Each sign-up becomes a row on the sheet "Zgłoszenia": the date and time of signing up, the e-mail, and "Demo wysłane", which starts as "nie" and is
-switched to "tak" by hand (a drop-down) once the build has been sent.
+Each sign-up becomes a row on the sheet "Zgłoszenia": the date and time of signing up, the e-mail, "Demo wysłane", which starts as "nie", and "Język",
+the language the page was in (`pl` or `en`). Columns are found by their headers.
 After changing `Code.gs` later, publish a new version of the deployment (Deploy → Manage
 deployments → Edit → New version); the URL stays the same.
 
@@ -40,9 +40,11 @@ sign-up without a valid token is dropped silently.
 
 1. In the same Apps Script project add a second script file, `Mailer`, and paste
    `apps-script/Mailer.gs` into it. Save, then reload the spreadsheet.
-2. The spreadsheet gets a menu **Kombinat**. "Wyślij próbny mail do mnie" sends one mail to
-   your own address and touches nothing (the first run asks for permission to send mail).
-3. "Wyślij demo do nowych" asks, then mails every row whose "Demo wysłane" is "nie",
+2. The spreadsheet gets a menu **Kombinat**. "Wyślij próbny mail do mnie (PL)" and "(EN)"
+   send one mail to your own address and touch nothing (the first run asks for permission
+   to send mail).
+3. "Wyślij demo do nowych" asks, then mails every row whose "Demo wysłane" is "nie", in the
+   language of its "Język" column (the page writes `pl` or `en` there; empty means Polish),
    switches it to "tak" and writes the date into "Data wysyłki". Rows are marked one by
    one, so nobody is mailed twice. At most 80 a run (Gmail allows about 100 a day).
 
@@ -54,6 +56,13 @@ header picture is `email-header.png`, served by this site.
 
 Any static host works (GitHub Pages, Netlify, Cloudflare Pages): upload this folder
 without `apps-script/` and `README.md`.
+
+## Languages
+
+The page is in Polish and English: `?lang=en` in the address, else the choice made with
+the PL / EN switch (remembered in the browser), else the browser's languages (Polish if it
+is among them, English otherwise). All words are in `WORDS` in `index.html`. Link previews
+(`og:` tags) stay Polish: they are read without running the script.
 
 ## Notes
 

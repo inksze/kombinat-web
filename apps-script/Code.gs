@@ -5,6 +5,12 @@
 const SHEET_NAME = 'Zgłoszenia';
 const SENT_NO = 'nie';
 const SENT_YES = 'tak';
+// Columns are found by their headers, so they may be moved about in the sheet.
+const COL_DATE = 'Data zapisu';
+const COL_EMAIL = 'E-mail';
+const COL_SENT = 'Demo wysłane';
+const COL_LANG = 'Język';
+const COL_MAILED = 'Data wysyłki';
 // reCAPTCHA v3 scores a sender from 0 (a bot) to 1 (a person).
 const MIN_SCORE = 0.5;
 
@@ -26,23 +32,20 @@ function doPost(e) {
   if (!human(p.token)) {
     return reply('refused');
   }
-  const book = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = book.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = book.insertSheet(SHEET_NAME);
-    sheet.appendRow(['Data zapisu', 'E-mail', 'Demo wysłane']);
-    sheet.setFrozenRows(1);
-    sheet.getRange('A2:A').setNumberFormat('yyyy-mm-dd hh:mm');
-    // The third column is a choice of two words, so it can be filtered and never mistyped.
-    const choice = SpreadsheetApp.newDataValidation().requireValueInList([SENT_NO, SENT_YES], true)
-      .setAllowInvalid(false).build();
-    sheet.getRange('C2:C').setDataValidation(choice);
-  }
+  const sheet = signups();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    const row = [];
+    row[column(sheet, COL_DATE) - 1] = new Date();
     // A leading apostrophe keeps text that starts with = + - @ from being run as a formula.
-    sheet.appendRow([new Date(), plain(email), SENT_NO]);
+    row[column(sheet, COL_EMAIL) - 1] = plain(email);
+    row[column(sheet, COL_SENT) - 1] = SENT_NO;
+    row[column(sheet, COL_LANG) - 1] = p.lang === 'en' ? 'en' : 'pl';
+    for (let i = 0; i < row.length; i++) {
+      row[i] = row[i] === undefined ? '' : row[i];
+    }
+    sheet.appendRow(row);
   } finally {
     lock.releaseLock();
   }
@@ -83,6 +86,37 @@ function verdict(token) {
     success: result.success, score: result.score, action: result.action, hostname: result.hostname,
     errors: result['error-codes']
   };
+}
+
+/** The sheet of sign-ups, made with its headers the first time. */
+function signups() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = book.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = book.insertSheet(SHEET_NAME);
+    sheet.appendRow([COL_DATE, COL_EMAIL, COL_SENT, COL_LANG]);
+    sheet.setFrozenRows(1);
+    sheet.getRange('A2:A').setNumberFormat('yyyy-mm-dd hh:mm');
+    // A choice of two words, so the column can be filtered and never mistyped.
+    const choice = SpreadsheetApp.newDataValidation().requireValueInList([SENT_NO, SENT_YES], true)
+      .setAllowInvalid(false).build();
+    sheet.getRange('C2:C').setDataValidation(choice);
+  }
+  return sheet;
+}
+
+/** The number of the column with this header; a missing one is added at the end. */
+function column(sheet, name) {
+  const last = Math.max(1, sheet.getLastColumn());
+  const headers = sheet.getRange(1, 1, 1, last).getValues()[0];
+  for (let i = 0; i < headers.length; i++) {
+    if (String(headers[i]).trim() === name) {
+      return i + 1;
+    }
+  }
+  const at = headers[last - 1] === '' ? last : last + 1;
+  sheet.getRange(1, at).setValue(name);
+  return at;
 }
 
 function plain(value) {
