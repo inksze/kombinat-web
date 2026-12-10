@@ -52,11 +52,23 @@
     outline: 0; color: var(--paper); font: inherit; padding: 13px 18px; border-radius: 0; }
   .button { flex: 0 0 auto; transform: skewX(var(--skew)); background: var(--red); color: #fff; border: 0; cursor: pointer;
     padding: 0 26px; transition: background .15s; }
-  .button span { display: block; transform: skewX(calc(var(--skew) * -1)); font-family: var(--display); font-size: 22px;
-    letter-spacing: .16em; text-transform: uppercase; padding-top: 2px; }
+  .button .inner { display: block; transform: skewX(calc(var(--skew) * -1)); }
+  .button .label { display: block; font-family: var(--display); font-size: 22px; letter-spacing: .16em;
+    text-transform: uppercase; padding-top: 2px; }
   .button:hover, .button:focus-visible { background: #D2262C; }
   .button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
-  .button[disabled] { opacity: .6; cursor: default; }
+  .button[disabled] { cursor: default; }
+  /* While the sign-up is on its way the label gives its place to a spinner of the same size. */
+  .button .spinner { display: none; width: 22px; height: 22px; margin: 0 auto; border: 3px solid rgba(255,255,255,.35);
+    border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  .button.busy .label { visibility: hidden; height: 0; overflow: hidden; }
+  .button.busy .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* Sent: the field and the button give way to one leaning grey box. */
+  .done { display: none; margin: 0 8px; transform: skewX(var(--skew)); background: #3A3A3A; padding: 14px 22px; }
+  .done span { display: block; transform: skewX(calc(var(--skew) * -1)); color: var(--paper); }
+  form.sent .row, form.sent .consent { display: none; }
+  form.sent .done { display: block; }
   .consent { display: inline-flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--muted);
     margin-top: 20px; }
   .consent input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--red); flex: 0 0 auto; }
@@ -75,7 +87,8 @@
     .hero { padding: 56px 0 52px; }
     section { padding: 48px 0; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; }
+    .button .spinner { animation-duration: 2s; } }
 </style>
 </head>
 <body>
@@ -108,8 +121,9 @@
             <label class="visually-hidden" for="email">Adres e-mail</label>
             <input id="email" name="email" type="email" autocomplete="email" required placeholder="Adres e-mail">
           </div>
-          <button class="button" type="submit"><span>Wsiadam</span></button>
+          <button class="button" type="submit"><span class="inner"><span class="label">Wsiadam</span><span class="spinner" aria-hidden="true"></span></span></button>
         </div>
+        <div class="done" id="done" role="status"><span>Jesteś na liście. Odezwę się, kiedy ruszy kolejna tura.</span></div>
         <div class="trap" aria-hidden="true">
           <label for="website">Strona</label>
           <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
@@ -187,18 +201,22 @@
       return;
     }
     button.disabled = true;
-    say("Wysyłam…");
+    button.classList.add("busy");
+    button.setAttribute("aria-label", "Wysyłam");
+    say("");
     try {
       const body = new URLSearchParams({ email, website: form.website.value, token: await captchaToken() });
       // Apps Script answers from another origin without CORS headers: the request goes
       // through, the answer cannot be read. A network error is the only failure seen here.
       await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
       form.reset();
-      say("Dzięki! Zgłoszenie zapisane. Odezwę się, kiedy ruszy kolejna tura.", "ok");
+      form.classList.add("sent");
     } catch (error) {
       say("Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie.", "bad");
     } finally {
       button.disabled = false;
+      button.classList.remove("busy");
+      button.removeAttribute("aria-label");
     }
   });
 </script>
