@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kombinat – playtesty</title>
+<meta name="description" content="Kombinat to gra akcji z widokiem z góry w duchu klasycznych odsłon GTA, osadzona w fikcyjnym postkomunistycznym mieście. Zgłoś się do zamkniętych playtestów.">
+<meta name="theme-color" content="#BD1F24">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #BD1F24;
+    --ink: #0E0E0E;
+    --paper: #F2EDE4;
+    --muted: #A8A29A;
+    --line: #2A2A2A;
+    --display: "Bebas Neue", "Arial Narrow", Impact, "Helvetica Neue", Arial, sans-serif;
+    --text: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --skew: -9deg;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--text); font-size: 17px; line-height: 1.6;
+    text-align: center; }
+  .wrap { width: min(760px, 100% - 48px); margin: 0 auto; }
+
+  /* Hero: the title screen's plain red. */
+  .hero { position: relative; background: var(--red); padding: 84px 0 76px; }
+  .hero .wrap { position: relative; z-index: 1; }
+  .title { display: inline-block; width: min(380px, 80%); }
+  .logo { display: block; width: 100%; height: auto; }
+  .tag { display: table; margin: 12px -18px 0 auto; background: var(--ink); color: var(--paper); font-family: var(--display);
+    letter-spacing: .2em; text-transform: uppercase; font-size: 17px; padding: 5px 12px 3px 15px; transform: skewX(var(--skew)); }
+
+  section { padding: 64px 0; }
+  h2 { margin: 0 0 18px; font-weight: 400; line-height: 1; }
+  h2 small { display: block; font-family: var(--text); font-weight: 700; font-size: 12px; letter-spacing: .34em;
+    text-transform: uppercase; color: var(--muted); margin: 0 -.34em 10px 0; }
+  h2 span { display: block; font-family: var(--display); font-size: clamp(44px, 7vw, 68px); letter-spacing: .1em; margin-right: -.1em;
+    text-transform: uppercase; color: var(--red); }
+  p { margin: 0 auto; max-width: 34em; color: #DDD6CB; }
+
+  .signup { background: #161616; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  form { margin: 28px auto 0; max-width: 560px; }
+  .row { display: flex; gap: 12px; align-items: stretch; padding: 0 8px; }
+  /* The frame leans; what is typed in it stands straight. */
+  .frame { flex: 1 1 auto; min-width: 0; transform: skewX(var(--skew)); background: #1B1B1B; border: 1px solid #4A4A4A; }
+  .frame:focus-within { border-color: var(--paper); }
+  .frame input { display: block; width: 100%; transform: skewX(calc(var(--skew) * -1)); background: transparent; border: 0;
+    outline: 0; color: var(--paper); font: inherit; padding: 13px 18px; border-radius: 0; }
+  .button { flex: 0 0 auto; transform: skewX(var(--skew)); background: var(--red); color: #fff; border: 0; cursor: pointer;
+    padding: 0 26px; transition: background .15s; }
+  .button span { display: block; transform: skewX(calc(var(--skew) * -1)); font-family: var(--display); font-size: 22px;
+    letter-spacing: .16em; text-transform: uppercase; padding-top: 2px; }
+  .button:hover, .button:focus-visible { background: #D2262C; }
+  .button:focus-visible { outline: 3px solid var(--paper); outline-offset: 3px; }
+  .button[disabled] { opacity: .6; cursor: default; }
+  .consent { display: inline-flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 14px; color: var(--muted);
+    margin-top: 20px; }
+  .consent input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--red); flex: 0 0 auto; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .trap { position: absolute; left: -9999px; }
+  .status { margin: 16px auto 0; font-size: 15px; min-height: 1.6em; }
+  .status.ok { color: #9BD48A; }
+  .status.bad { color: #FF8F8F; }
+
+  footer { padding: 56px 0 64px; }
+  footer a { display: inline-block; }
+  footer a:focus-visible { outline: 3px solid var(--paper); outline-offset: 6px; }
+  footer img { width: 120px; height: auto; opacity: .92; display: block; margin: 0 auto; }
+
+  @media (max-width: 520px) {
+    .row { flex-direction: column; }
+    .button { padding: 12px 26px; }
+    .hero { padding: 56px 0 52px; }
+    section { padding: 48px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="title">
+      <img class="logo" src="logo-kombinat.svg" alt="Kombinat" width="1699" height="489">
+      <span class="tag">Zamknięte playtesty</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <h2><small>Czym jest</small><span>Kombinat</span></h2>
+      <p>Gra akcji z widokiem z góry w duchu klasycznych odsłon GTA. Fikcyjne postkomunistyczne miasto, w którym dawny ustrój oficjalnie się skończył, ale jego echo wciąż słychać na każdej ulicy.</p>
+    </div>
+  </section>
+
+  <section class="signup" id="zgloszenie">
+    <div class="wrap">
+      <h2><small>Zgłoś się do</small><span>Playtestów</span></h2>
+      <p>Zostaw adres e-mail. Odezwę się, kiedy ruszy kolejna tura.</p>
+
+      <form id="form" novalidate>
+        <div class="row">
+          <div class="frame">
+            <label class="visually-hidden" for="email">Adres e-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="Adres e-mail">
+          </div>
+          <button class="button" type="submit"><span>Zgłaszam się</span></button>
+        </div>
+        <div class="trap" aria-hidden="true">
+          <label for="website">Strona</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <label class="consent">
+          <input id="consent" name="consent" type="checkbox" required>
+          <span>Zgadzam się na kontakt w sprawie playtestów gry Kombinat.</span>
+        </label>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="https://inksze.pl" target="_blank" rel="noopener"><img src="logo-inksze.svg" alt="Inksze" width="200" height="45"></a>
+  </div>
+</footer>
+
+<script>
+  // Address of the Google Apps Script web app that writes sign-ups into a Google Sheet.
+  // See README.md next to this file. Empty: the form reports that it is not connected yet.
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbwGGNHUfmOOmInCCWXNpTVo8oqEwI3FkBDe1MnmDKhK6V9bpq7q5d_F3o-6sIZQugGU/exec";
+
+  const form = document.getElementById("form");
+  const status = document.getElementById("status");
+  const button = form.querySelector("button");
+
+  function say(text, kind) {
+    status.textContent = text;
+    status.className = "status" + (kind ? " " + kind : "");
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      say("Podaj poprawny adres e-mail.", "bad");
+      form.email.focus();
+      return;
+    }
+    if (!form.consent.checked) {
+      say("Zaznacz zgodę, żebym mógł się z tobą skontaktować.", "bad");
+      form.consent.focus();
+      return;
+    }
+    if (!ENDPOINT) {
+      say("Formularz nie jest jeszcze podłączony. Spróbuj ponownie za jakiś czas.", "bad");
+      return;
+    }
+    const body = new URLSearchParams({ email, website: form.website.value });
+    button.disabled = true;
+    say("Wysyłam…");
+    try {
+      // Apps Script answers from another origin without CORS headers: the request goes
+      // through, the answer cannot be read. A network error is the only failure seen here.
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body });
+      form.reset();
+      say("Dzięki! Zgłoszenie zapisane. Odezwę się, kiedy ruszy kolejna tura.", "ok");
+    } catch (error) {
+      say("Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie.", "bad");
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
